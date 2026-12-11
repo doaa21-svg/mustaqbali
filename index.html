@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eaf0f6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مستقبلي">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>مستقبلي</title>
+<style>
+:root{--bg:#f2f5f8;--card:#fff;--ink:#263746;--muted:#718096;--blue:#7396b8;--blue2:#e5eef6;--line:#e5ebf0;--green:#6d9b85;--red:#c77b7b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+button,input,textarea,select{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:var(--blue);color:white;cursor:pointer}
+button.secondary{background:var(--blue2);color:var(--ink)}button.danger{background:#f7e8e8;color:#9c4d4d}
+.wrap{max-width:850px;margin:auto;padding:16px 14px 90px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 18px}.brand{font-size:25px;font-weight:800;letter-spacing:.2px}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 4px 16px #34495e08}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 8px}.muted{color:var(--muted);font-size:13px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:var(--blue2);border-radius:14px;padding:12px}.stat strong{display:block;font-size:23px;margin-top:5px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:3px;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:4}
+nav button{background:transparent;color:var(--muted);padding:8px 10px;font-size:12px;flex:1;max-width:120px}nav button.active{background:var(--blue2);color:var(--ink);font-weight:700}
+.task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{width:21px;height:21px;accent-color:var(--green)}.task .name{flex:1}.tag{font-size:11px;color:var(--muted);background:#f2f5f8;padding:4px 8px;border-radius:20px}
+.progress{height:10px;border-radius:20px;background:#edf1f4;overflow:hidden;margin:9px 0}.progress span{display:block;height:100%;background:var(--green);border-radius:20px}
+input,textarea,select{width:100%;border:1px solid var(--line);background:#fbfcfd;border-radius:11px;padding:11px;color:var(--ink);margin:5px 0 10px}textarea{min-height:80px;resize:vertical}label{font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}.pill{display:inline-block;border-radius:30px;background:var(--blue2);padding:5px 10px;font-size:12px;color:#536f89}
+.login{max-width:430px;margin:8vh auto;padding:20px}.login .card{padding:24px}.center{text-align:center}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{padding:9px 0;text-align:center;border-radius:9px;background:#f5f7f9;font-size:12px}.day.today{background:var(--blue);color:white}.day.head{background:transparent;color:var(--muted);font-weight:700}
+.small{font-size:12px}.notice{background:#fff8e8;border:1px solid #f0e4c7;color:#826a36;border-radius:12px;padding:11px;font-size:13px}
+@media(min-width:700px){.wrap{padding-top:26px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div id="loginView" class="login">
+  <div class="center" style="margin-bottom:18px"><div class="brand">مستقبلي</div><div class="sub">مساحتك الهادئة للتقدم خلال 2027</div></div>
+  <div class="card">
+    <h2 id="loginTitle">إنشاء حسابك على هذا الجهاز</h2>
+    <p class="muted">هذا إصدار محلي تجريبي. لا يتم إرسال بياناتك إلى أي خادم.</p>
+    <label>البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="name@example.com">
+    <label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="اختاري كلمة مرور">
+    <button id="loginBtn" style="width:100%">متابعة</button>
+    <p id="loginMsg" class="muted"></p>
+  </div>
+</div>
+<div id="appView" class="hidden">
+<div class="wrap">
+<header class="top"><div><div class="brand">مستقبلي</div><div class="sub" id="todayLabel"></div></div><button class="secondary" id="logoutBtn">خروج</button></header>
+<main id="content"></main>
+</div>
+<nav id="nav">
+<button data-tab="home" class="active">الرئيسية</button><button data-tab="week">الأسبوع</button><button data-tab="goals">الأهداف</button><button data-tab="calendar">التقويم</button><button data-tab="more">المزيد</button>
+</nav>
+</div>
+<script>
+const KEY='mustaqbali_v1', AUTH='mustaqbali_auth_v1';
+const names={quran:'القرآن',sport:'الرياضة',cyber:'السايبر',art:'الرسم',voice:'الصوت'};
+const weights={quran:40,sport:40,cyber:20,voice:20,art:20};
+const schedule={
+0:['quran','sport','cyber'],1:['quran','cyber','voice'],2:['quran','sport','art'],3:['quran','cyber','voice'],4:['quran','sport','art'],5:['quran','sport'],6:['quran','cyber','art','voice']
+};
+const dayNames=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const $=id=>document.getElementById(id);
+let data=loadData(),tab='home';
+function loadData(){try{return JSON.parse(localStorage.getItem(KEY))||{checks:{},notes:[],goals:[],reviews:{},cyber:[],reminders:{},tasks:{}}}catch(e){return {checks:{},notes:[],goals:[],reviews:{},cyber:[],reminders:{},tasks:{}}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function dateKey(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function dateFromKey(k){let [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)}
+function currentYear(){return 2027}
+function in2027(){let d=new Date();return d.getFullYear()===2027}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dayTasks(k){let d=dateFromKey(k);return schedule[d.getDay()]}
+function checkObj(k){return data.checks[k]||(data.checks[k]={})}
+function pct(k){let tasks=dayTasks(k),total=tasks.reduce((a,t)=>a+weights[t],0),done=tasks.reduce((a,t)=>a+(checkObj(k)[t]?weights[t]:0),0);return total?Math.round(done/total*100):0}
+function dateText(d){return new Intl.DateTimeFormat('ar',{weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(d)}
+function show(){ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('todayLabel').textContent=dateText(new Date());render()}
+function render(){let c=$('content');if(tab==='home')c.innerHTML=home();else if(tab==='week')c.innerHTML=week();else if(tab==='goals')c.innerHTML=goals();else if(tab==='calendar')c.innerHTML=calendar();else c.innerHTML=more();bind()}
+function home(){
+ let k=dateKey(),tasks=dayTasks(k),done=tasks.filter(t=>checkObj(k)[t]).length;
+ let rows=tasks.map(t=>`<div class="task"><input type="checkbox" data-check="${t}" ${checkObj(k)[t]?'checked':''}><div class="name"><b>${names[t]}</b><div class="muted">${t==='quran'?'30 دقيقة':t==='cyber'?'30 دقيقة':t==='art'||t==='voice'?'15 دقيقة':(k.endsWith('-05')?'مشي أو جري خفيف':'حسب خطتك')}</div></div><span class="tag">${weights[t]} نقطة</span></div>`).join('');
+ let extra=dayTasks(dateKey(new Date(Date.now()-86400000))).filter(t=>!data.checks[dateKey(new Date(Date.now()-86400000))]?.[t]).length;
+ return `<div class="card"><div class="row"><div><div class="muted">إنجاز اليوم</div><strong style="font-size:34px">${pct(k)}%</strong></div><div class="pill">${done} من ${tasks.length} أنشطة</div></div><div class="progress"><span style="width:${pct(k)}%"></span></div><div class="muted">تُحسب النسبة من أنشطة اليوم فقط، بأوزان القرآن والرياضة الأعلى.</div></div>
+ <div class="card"><h2>مهام اليوم</h2>${rows||'<p class="muted">لا توجد مهام مجدولة.</p>'}</div>
+ <div class="grid"><div class="stat"><span class="muted">إنجاز الأسبوع</span><strong>${weekAverage()}%</strong></div><div class="stat"><span class="muted">أنشطة اليوم</span><strong>${done}/${tasks.length}</strong></div></div>
+ <div class="card"><h2>تذكيراتك</h2><p class="muted">حددي الوقت الذي يناسبك لكل نشاط. في هذا الإصدار تظهر المواعيد داخل التطبيق عند فتحه؛ لا توجد إشعارات منبثقة على iOS 15.</p>${reminderEditor()}</div>
+ ${incomeVisible()?`<div class="card"><h2>بناء مصدر دخلي</h2><p class="muted">مساحة جديدة لتخطيط مصادر الدخل والمهارات والخطوات.</p><button data-goto="more">افتحي القسم</button></div>`:''}
+ ${extra?`<div class="notice">لديك ${extra} أنشطة لم تُسجّل من أمس. هل تريدين مراجعتها؟ <div class="actions" style="margin-top:8px"><button class="secondary" data-review-missed="${dateKey(new Date(Date.now()-86400000))}">مراجعة</button></div></div>`:''}`;
+}
+function reminderEditor(){return Object.keys(names).map(t=>`<div class="row" style="margin:7px 0"><span>${names[t]}</span><input style="max-width:145px;margin:0" type="time" data-reminder="${t}" value="${esc(data.reminders[t]||'')}"></div>`).join('')}
+function weekAverage(){let d=new Date(),s=0,n=0;for(let i=0;i<7;i++){let x=new Date(d);x.setDate(d.getDate()-((d.getDay()+7)%7)+i);let k=dateKey(x);s+=pct(k);n++}return Math.round(s/n)}
+function week(){let d=new Date(),start=new Date(d);start.setDate(d.getDate()-d.getDay());let out=dayNames.map((n,i)=>{let x=new Date(start);x.setDate(start.getDate()+i);let k=dateKey(x);return `<div class="card"><div class="row"><b>${n}</b><span class="pill">${pct(k)}%</span></div><div class="muted">${dateText(x)}</div><div class="progress"><span style="width:${pct(k)}%"></span></div>${dayTasks(k).map(t=>`<div class="small">${data.checks[k]?.[t]?'✓':'○'} ${names[t]}</div>`).join('')}</div>`}).join('');return `<h2>ملخص الأسبوع</h2>${out}<div class="muted">الأسبوع يبدأ يوم الأحد وفق جدولك.</div>`}
+function goals(){return `<div class="card"><h2>أهدافك السنوية 2027</h2><p class="muted">أضيفي أهدافك وتابعي تقدمك خلال السنة.</p><input id="goalTitle" placeholder="اكتبي هدفاً جديداً"><div class="actions"><select id="goalCat"><option>القرآن</option><option>الرياضة والصحة</option><option>الأمن السيبراني</option><option>الرسم</option><option>الصوت</option><option>شخصي</option></select><button id="addGoal">إضافة هدف</button></div></div>${data.goals.map((g,i)=>`<div class="card"><div class="row"><b>${esc(g.title)}</b><button class="danger small" data-delgoal="${i}">حذف</button></div><div class="muted">${esc(g.cat)}</div><div class="row"><span class="muted">التقدم</span><b>${g.progress||0}%</b></div><input type="range" min="0" max="100" value="${g.progress||0}" data-goalprogress="${i}"></div>`).join('')}`}
+function calendar(){let d=new Date(2027,0,1),m=d.getMonth(),year=d.getFullYear(),first=new Date(year,m,1).getDay(),days=new Date(year,m+1,0).getDate();let cells=dayNames.map(x=>`<div class="day head">${x.slice(0,1)}</div>`).join('');for(let i=0;i<first;i++)cells+='<div></div>';for(let n=1;n<=days;n++){let k=dateKey(new Date(year,m,n));cells+=`<div class="day ${k===dateKey()?'today':''}">${n}<br><span class="small">${pct(k)}%</span></div>`}return `<div class="card"><h2>تقويم 2027</h2><p class="muted">اختاري الشهر لعرض أيامه.</p><select id="monthSelect">${Array.from({length:12},(_,i)=>`<option value="${i}">${new Intl.DateTimeFormat('ar',{month:'long'}).format(new Date(2027,i,1))}</option>`).join('')}</select><div class="calendar" id="calendarGrid">${cells}</div></div>`}
+function monthGrid(m){let first=new Date(2027,m,1).getDay(),days=new Date(2027,m+1,0).getDate(),s=dayNames.map(x=>`<div class="day head">${x.slice(0,1)}</div>`).join('');for(let i=0;i<first;i++)s+='<div></div>';for(let n=1;n<=days;n++){let k=dateKey(new Date(2027,m,n));s+=`<div class="day">${n}<br><span class="small">${pct(k)}%</span></div>`}return s}
+function more(){return `<div class="card"><h2>دفتر تعلم السايبر</h2><input id="cyberName" placeholder="اسم الدرس أو التحدي"><input id="cyberPlatform" placeholder="المنصة (TryHackMe / picoCTF...)"><input id="cyberLink" placeholder="رابط الدرس (اختياري)"><textarea id="cyberLearn" placeholder="ماذا تعلمتِ؟ وملاحظاتك"></textarea><button id="addCyber">حفظ الملاحظة</button></div>${data.cyber.map((x,i)=>`<div class="card"><b>${esc(x.name)}</b><div class="muted">${esc(x.platform)} · ${esc(x.date)}</div><p>${esc(x.learn)}</p>${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener">فتح الرابط</a>`:''}</div>`).join('')}
+ <div class="card"><h2>مراجعة نهاية الشهر</h2><label>الشهر</label><input type="month" id="reviewMonth" min="2027-01" max="2027-12" value="2027-01">${reviewFields()}<button id="saveReview">حفظ المراجعة</button></div>
+ ${incomeVisible()?`<div class="card"><h2>بناء مصدر دخلي</h2><textarea id="incomeIdeas" placeholder="أفكار مصادر الدخل"></textarea><textarea id="incomeSkills" placeholder="المهارات التي أحتاج تعلمها"></textarea><textarea id="incomeSteps" placeholder="خطوات التنفيذ"></textarea><textarea id="incomeNotes" placeholder="ملاحظات وتسجيل الدخل والمصروفات"></textarea><button id="saveIncome">حفظ</button></div>`:''}
+ <div class="card"><h2>البيانات والنسخ الاحتياطي</h2><p class="muted">بياناتك محفوظة في متصفح هذا الجهاز فقط. خذي نسخة احتياطية بانتظام واحتفظي بها في مكان آمن.</p><div class="actions"><button id="exportData">تصدير نسخة احتياطية</button><button class="secondary" id="importBtn">استرجاع نسخة</button><input class="hidden" id="importFile" type="file" accept="application/json"></div></div>
+ <div class="notice">تنبيه الخصوصية: تسجيل الدخول في هذا النموذج قفل محلي بسيط وليس نظام حسابات احترافياً. لا تحفظي معلومات شديدة الحساسية فيه، واستخدمي رمز قفل الآيفون أيضاً.</div>`}
+function reviewFields(){let r=data.reviews['2027-01']||{};return `<label>أهم إنجاز</label><textarea data-review="achievement">${esc(r.achievement||'')}</textarea><label>ما الذي لم أستطع إنجازه؟</label><textarea data-review="difficulties">${esc(r.difficulties||'')}</textarea><label>العادة التي تحسنت</label><textarea data-review="habit">${esc(r.habit||'')}</textarea><label>ما الذي أريد تغييره؟</label><textarea data-review="change">${esc(r.change||'')}</textarea><label>أهداف الشهر القادم</label><textarea data-review="next">${esc(r.next||'')}</textarea>`}
+function incomeVisible(){return new Date()>=new Date(2027,0,31)}
+function bind(){
+ document.querySelectorAll('[data-check]').forEach(el=>el.onchange=()=>{let k=dateKey();checkObj(k)[el.dataset.check]=el.checked;save();render()});
+ document.querySelectorAll('[data-reminder]').forEach(el=>el.onchange=()=>{data.reminders[el.dataset.reminder]=el.value;save()});
+ document.querySelectorAll('[data-goto]').forEach(el=>el.onclick=()=>{tab=el.dataset.goto;render()});
+ document.querySelectorAll('[data-review-missed]').forEach(el=>el.onclick=()=>{let k=el.dataset.reviewMissed;let missed=dayTasks(k).filter(t=>!data.checks[k]?.[t]);if(!missed.length)return alert('لا توجد مهام فائتة.');let choice=confirm('هل تريدين نقل الأنشطة غير المنجزة إلى اليوم؟ اضغطي موافق للنقل أو إلغاء لتركها في سجل اليوم السابق.');if(choice){data.tasks[dateKey()]??=[];data.tasks[dateKey()].push(...missed);alert('تمت إضافتها كمهام إضافية لليوم (ستظهر في سجل المتابعة).')}else alert('بقيت الأنشطة في سجل اليوم السابق.');save()});
+ let add=$('addGoal');if(add)add.onclick=()=>{let title=$('goalTitle').value.trim();if(!title)return;data.goals.push({title,cat:$('goalCat').value,progress:0});save();render()};
+ document.querySelectorAll('[data-delgoal]').forEach(b=>b.onclick=()=>{data.goals.splice(+b.dataset.delgoal,1);save();render()});
+ document.querySelectorAll('[data-goalprogress]').forEach(b=>b.oninput=()=>{data.goals[+b.dataset.goalprogress].progress=+b.value;save();b.previousElementSibling.querySelector('b').textContent=b.value+'%'});
+ let m=$('monthSelect');if(m){m.onchange=()=>{$('calendarGrid').innerHTML=monthGrid(+m.value)}}
+ let ac=$('addCyber');if(ac)ac.onclick=()=>{if(!$('cyberName').value.trim())return;data.cyber.unshift({name:$('cyberName').value,platform:$('cyberPlatform').value,link:$('cyberLink').value,learn:$('cyberLearn').value,date:dateKey()});save();render()};
+ let sr=$('saveReview');if(sr)sr.onclick=()=>{let k=$('reviewMonth').value;let r={};document.querySelectorAll('[data-review]').forEach(x=>r[x.dataset.review]=x.value);data.reviews[k]=r;save();alert('تم حفظ المراجعة')};
+ let si=$('saveIncome');if(si)si.onclick=()=>{data.income={ideas:$('incomeIdeas').value,skills:$('incomeSkills').value,steps:$('incomeSteps').value,notes:$('incomeNotes').value};save();alert('تم الحفظ')};
+ let ex=$('exportData');if(ex)ex.onclick=()=>{let blob=new Blob([JSON.stringify({data,auth:localStorage.getItem(AUTH)},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mustaqbali-backup-'+dateKey()+'.json';a.click();URL.revokeObjectURL(a.href)};
+ let ib=$('importBtn');if(ib)ib.onclick=()=>$('importFile').click();
+ let fi=$('importFile');if(fi)fi.onchange=async()=>{try{let obj=JSON.parse(await fi.files[0].text());if(!obj.data)throw Error();data=obj.data;save();alert('تم استرجاع البيانات');render()}catch(e){alert('تعذر قراءة النسخة الاحتياطية')}};
+}
+$('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-tab]');if(!b)return;tab=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('loginBtn').onclick=async()=>{let email=$('email').value.trim().toLowerCase(),pw=$('password').value;if(!email||!pw)return $('loginMsg').textContent='أدخلي البريد الإلكتروني وكلمة المرور.';let saved=localStorage.getItem(AUTH);let hash=await digest(pw);if(!saved){localStorage.setItem(AUTH,JSON.stringify({email,hash}));show()}else{let a=JSON.parse(saved);if(a.email===email&&a.hash===hash)show();else $('loginMsg').textContent='البريد الإلكتروني أو كلمة المرور غير صحيحة.'}};
+async function digest(s){let b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('logoutBtn').onclick=()=>{$('appView').classList.add('hidden');$('loginView').classList.remove('hidden');$('password').value='';$('loginTitle').textContent='تسجيل الدخول'};
+if(localStorage.getItem(AUTH)){ $('loginTitle').textContent='تسجيل الدخول';}
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body></html>
