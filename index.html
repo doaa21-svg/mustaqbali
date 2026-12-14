@@ -73,16 +73,18 @@ function pk(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
 function ft(t){if(!t)return"";var h=+t.slice(0,2),s=h>=12?"م":"ص";h=h%12||12;return n2(h+":"+t.slice(3))+" "+s}
 function val(k,id){var d=store[k];return d&&d[id]?d[id]:0}
 function isDone(k,t){var v=val(k,t.id);return t.g>0?v>=t.g:v>0}
-function pct(k){var c=0;tasks.forEach(function(t){if(isDone(k,t))c++});return tasks.length?c/tasks.length:0}
-function dc(k){return Math.round(pct(k)*tasks.length)}
+var WEEKLY={0:["q","s","c"],1:["q","c","v"],2:["q","s","d"],3:["q","c","v"],4:["q","s","d"],5:["q","s"],6:["q","c","d","v"]};
+function dayTasks(k){var d=pk(k).getDay(),ids=WEEKLY[d]||[];return tasks.filter(function(t){return ids.indexOf(t.id)>=0})}
+function pct(k){var list=dayTasks(k),c=0;list.forEach(function(t){if(isDone(k,t))c++});return list.length?c/list.length:0}
+function dc(k){return Math.round(pct(k)*dayTasks(k).length)}
 async function flush(){if(busy)return;busy=true;try{while(Object.keys(dirty).length){var ks=Object.keys(dirty);dirty={};for(var i=0;i<ks.length;i++)await col.doc(ks[i]).set(ks[i]==="tasks"?{list:tasks}:{days:store})}$("sv").textContent=""}catch(e){$("sv").textContent="تعذّر الحفظ، تأكد من الاتصال"}busy=false}
 function persist(k){dirty[k]=1;flush()}
 function setVal(k,id,v){var d=store[k]||(store[k]={});if(v>0)d[id]=v;else delete d[id];if(!Object.keys(d).length)delete store[k];persist("progress")}
 function render(){rToday();rMonth();rStats();rTasks()}
 function show(n){for(var i=1;i<=4;i++){$("v"+i).hidden=i!==n;$("t"+i).className=i===n?"on":""}if(n===1)rToday()}
 function streak(){var s=0,d=new Date(TD);if(key(d)===key(NOW)&&pct(key(d))<1)d.setDate(d.getDate()-1);while(d>=START&&pct(key(d))===1){s++;d.setDate(d.getDate()-1)}return s}
-function rToday(){var k=key(cur),T=tasks.length,n=dc(k),isT=k===key(NOW);
-var L=tasks.slice().sort(function(a,b){return(a.t||"99")<(b.t||"99")?-1:1});
+function rToday(){var k=key(cur),L0=dayTasks(k),T=L0.length,n=dc(k),isT=k===key(NOW);
+var L=L0.slice().sort(function(a,b){return(a.t||"99")<(b.t||"99")?-1:1});
 var h="";
 if(isT&&T){var nw=new Date(),hm=("0"+nw.getHours()).slice(-2)+":"+("0"+nw.getMinutes()).slice(-2);
 var rem=L.filter(function(t){return!isDone(k,t)});
@@ -120,7 +122,7 @@ h+='<text x="'+(x+bw*.35)+'" y="148" font-size="'+(n>10?8:9)+'" text-anchor="mid
 h+='<line x1="0" y1="130" x2="320" y2="130" style="stroke:var(--bd)"/></svg></div>';
 var a0=S[0]?S[0].a:START,b0=S.length?S[S.length-1].b:TD;if(a0<START)a0=START;if(b0>TD)b0=TD;
 h+='<div class="card"><div class="sub" style="margin-bottom:6px">حسب المهمة في هذه الفترة</div>';
-tasks.forEach(function(t){var c=0,dn=0,sum=0;for(var d=new Date(a0);d<=b0;d.setDate(d.getDate()+1)){var k=key(d);c++;if(isDone(k,t))dn++;sum+=val(k,t.id)}
+tasks.forEach(function(t){var c=0,dn=0,sum=0;for(var d=new Date(a0);d<=b0;d.setDate(d.getDate()+1)){var k=key(d);if(dayTasks(k).some(function(x){return x.id===t.id})){c++;if(isDone(k,t))dn++;sum+=val(k,t.id)}}
 h+='<div style="padding:8px 0;border-bottom:1px solid var(--bd)"><div class="row"><span style="flex:1">'+esc(t.i+" "+t.n)+'</span><span class="tt">'+n2(dn)+' من '+n2(c)+' يوم</span></div><div class="bar" style="margin-top:6px"><i style="width:'+(c?Math.round(dn/c*100):0)+'%"></i></div>'+(t.u&&sum?'<div class="sub">المجموع: '+n2(Math.round(sum*10)/10)+' '+esc(t.u)+'</div>':'')+'</div>'});
 $("v3").innerHTML=h+'</div>'}
 function rTasks(){var h="";
