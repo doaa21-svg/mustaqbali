@@ -62,10 +62,9 @@ h1{font-size:20px;margin:6px 0 12px}
 .ent{padding:10px 0;border-bottom:1px solid var(--bd)}.ent a{color:var(--ac)}
 .b2{width:100%;padding:12px;border-radius:12px;border:0;background:var(--ac2);color:var(--ac);font-size:15px;margin-top:10px}
 </style></head><body>
-<div id="gate"></div>
-<div id="main" hidden>
-<div class="top"><h1 id="hi"></h1><button id="lk">🔒 قفل</button></div>
-<div id="sv" class="note" style="margin:0 0 8px"></div>
+<div id="main">
+<div class="top"><h1 id="hi">🌿 مستقبلي</h1></div>
+<div id="sv" class="note" style="margin:0 0 8px"></div><div id="sy" class="note" style="margin:0 0 8px"></div>
 <div class="tabs"><button id="t1" class="on">الرئيسية</button><button id="t2">الشهر</button><button id="t3">الأداء</button><button id="t4">السايبر</button><button id="t5">الدخل</button><button id="t6">المهام</button></div>
 <div id="v1"></div><div id="v2" hidden></div><div id="v3" hidden></div><div id="v4" hidden></div><div id="v5" hidden></div><div id="v6" hidden></div>
 </div>
@@ -73,10 +72,9 @@ h1{font-size:20px;margin:6px 0 12px}
 var START=new Date(2026,11,14),END=new Date(2027,11,31),AR="٠١٢٣٤٥٦٧٨٩",LS="plan2027.";
 var MN=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],DN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"],DS=["أحد","اثن","ثلا","أرب","خمي","جمع","سبت"],BY=["SU","MO","TU","WE","TH","FR","SA"];
 var DEF=[{id:"q",n:"قراءة القرآن",i:"📖",t:"05:30",u:"صفحة",g:1,w:40,d:[0,1,2,3,4,5,6]},{id:"s",n:"الرياضة",i:"🏃",t:"16:30",u:"دقيقة",g:5,w:40,d:[0,2,4,5]},{id:"c",n:"ألعاب السايبر سكيورتي",i:"🛡️",t:"19:00",u:"دقيقة",g:30,w:20,d:[0,1,3,6]},{id:"d",n:"تعلّم الرسم",i:"✏️",t:"20:00",u:"دقيقة",g:15,w:20,d:[2,4,6]},{id:"v",n:"تحسين الصوت",i:"🎙️",t:"21:00",u:"دقيقة",g:15,w:20,d:[1,3,6]}];
-var tasks=[],store={},cyber=[],goals=[],ideas=[],tx=[],mg={},per="d",auth=null,cyEdit=null,UN=new Date(2027,0,31),CUR={MYR:"رينجت",USD:"دولار"};
+var tasks=[],store={},cyber=[],goals=[],ideas=[],tx=[],mg={},per="d",cyEdit=null,cfg=lg("cfg",{}),lastSy="",CUR={MYR:"رينجت",USD:"دولار"};
 var KEYS={tasks:"tasks",progress:"store",cyber:"cyber",goals:"goals",ideas:"ideas",tx:"tx",mg:"mg"};
 var NOW=new Date();NOW.setHours(0,0,0,0);var TD=NOW<START?START:NOW;var cur=new Date(TD),curM=new Date(TD.getFullYear(),TD.getMonth(),1);
-var gate=$("gate"),main=$("main");
 function $(i){return document.getElementById(i)}
 function n2(x){return String(x).replace(/\d/g,function(d){return AR[d]})}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -85,9 +83,14 @@ function pk(s){var a=s.split("-");return new Date(+a[0],+a[1]-1,+a[2])}
 function ft(t){if(!t)return"";var h=+t.slice(0,2),s=h>=12?"م":"ص";h=h%12||12;return n2(h+":"+t.slice(3))+" "+s}
 function lg(k,d){try{var v=localStorage.getItem(LS+k);return v?JSON.parse(v):d}catch(e){return d}}
 function ls(k,v){try{localStorage.setItem(LS+k,JSON.stringify(v));$("sv").textContent=""}catch(e){$("sv").textContent="تعذّر الحفظ على هذا الجهاز"}}
+var syT=null,pushing=false,pend=false;
+function syOn(){return cfg.url&&cfg.tok}
+function setSy(s){lastSy=s;var a=$("sy"),b=$("sy2");if(a)a.textContent=s;if(b)b.textContent=s}
 function gv(k){return{tasks:tasks,progress:store,cyber:cyber,goals:goals,ideas:ideas,tx:tx,mg:mg}[k]}
-function persist(k){ls(k,gv(k))}
+function persist(k){ls(k,gv(k));if(syOn()){ls("dirty",1);clearTimeout(syT);syT=setTimeout(push,3000)}}
 function uid(){return"x"+Date.now().toString(36)+Math.floor(Math.random()*1000)}
+function UND(){return cfg.unlock?pk(cfg.unlock):new Date(2027,0,31)}
+function ucard(){return'<div class="card"><b>🗓️ موعد فتح هذا القسم</b><div class="row" style="margin-top:8px"><input class="in" id="ud" type="date" value="'+key(UND())+'" style="margin:0"><button class="b2" id="us" style="margin:0;width:auto;padding:12px 16px">حفظ</button></div><button class="ln" id="un">فتح القسم الآن</button></div>'}
 function ym(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)}
 function money(x,c){return n2(Math.round(x*100)/100)+" "+(c==="USD"?"$":"ر.م")}
 function sure(el,fn){if(el.getAttribute("data-s"))fn();else{el.setAttribute("data-s","1");el.textContent="تأكيد؟"}}
@@ -168,7 +171,7 @@ if(!L.length)h+='<div class="rest">ما سجّلتي دروس بعد</div>';
 L.forEach(function(c){var i=cyber.indexOf(c);h+='<div class="ent"><div><b>'+esc(c.l||"بدون عنوان")+'</b>'+(c.p?' · '+esc(c.p):'')+'</div><div class="sub">'+n2(c.d)+(c.m?' · '+n2(c.m)+' دقيقة':'')+'</div>'+(c.w?'<div style="margin-top:6px;white-space:pre-wrap">'+esc(c.w)+'</div>':'')+(c.n?'<div class="sub" style="margin-top:4px;white-space:pre-wrap">📝 '+esc(c.n)+'</div>':'')+(/^https?:\/\//i.test(c.u)?'<div style="margin-top:4px"><a href="'+esc(c.u)+'" target="_blank" rel="noopener noreferrer">فتح الرابط</a></div>':'')+'<div class="row" style="margin-top:6px"><button class="ln" data-ce="'+c.id+'" style="margin:0">تعديل</button><button class="ln" data-cx="'+i+'" style="margin:0">حذف</button></div></div>'});
 $("v4").innerHTML=h+'</div>'}
 function rIncome(){
-if(NOW<UN){$("t5").textContent="🔒 الدخل";$("v5").innerHTML='<div class="card" style="text-align:center;padding:30px 14px"><div style="font-size:40px">🔒</div><b>بناء مصدر دخلي</b><div class="sub" style="margin-top:8px">يفتح تلقائياً في ٣١ يناير ٢٠٢٧ · باقي '+n2(Math.ceil((UN-NOW)/864e5))+' يوم</div></div>';return}
+var UN=UND();if(NOW<UN){$("t5").textContent="🔒 الدخل";$("v5").innerHTML='<div class="card" style="text-align:center;padding:30px 14px"><div style="font-size:40px">🔒</div><b>بناء مصدر دخلي</b><div class="sub" style="margin-top:8px">يفتح تلقائياً في '+n2(UN.getDate())+' '+MN[UN.getMonth()]+' '+n2(UN.getFullYear())+' · باقي '+n2(Math.ceil((UN-NOW)/864e5))+' يوم</div></div>'+ucard();return}
 $("t5").textContent="الدخل";var m=ym(NOW),g=mg[m]||{},sum={MYR:{i:0,o:0},USD:{i:0,o:0}},h='';
 tx.forEach(function(t){if(t.d.slice(0,7)===m&&sum[t.c])sum[t.c][t.t==="i"?"i":"o"]+=t.a});
 h+='<div class="card"><b>💰 هذا الشهر</b>';
@@ -184,7 +187,7 @@ ideas.forEach(function(d,i){var dn=d.st.filter(function(s){return s.d}).length,p
 h+='<div style="padding:10px 0;border-bottom:1px solid var(--bd)"><input class="in" data-in="'+i+'" placeholder="اسم الفكرة" value="'+esc(d.n)+'"><textarea class="ta" data-is="'+i+'" placeholder="المهارات اللي أحتاج أتعلمها">'+esc(d.sk)+'</textarea>';
 d.st.forEach(function(s,j){h+='<div class="row" style="padding:4px 0"><input type="checkbox" data-sd="'+i+':'+j+'"'+(s.d?' checked':'')+'><span style="flex:1;'+(s.d?'text-decoration:line-through;color:var(--mu)':'')+'">'+esc(s.t)+'</span><button class="ln" data-sx="'+i+':'+j+'" style="margin:0;width:auto">✕</button></div>'});
 h+='<div class="row" style="margin-top:6px"><input class="in" id="ns'+i+'" placeholder="خطوة جديدة" style="margin:0"><button class="b2" data-sa="'+i+'" style="margin:0;width:auto;padding:12px 16px">＋</button></div>'+(d.st.length?'<div class="bar" style="margin-top:8px"><i style="width:'+pc+'%"></i></div><div class="sub">'+n2(pc)+'٪ تنفيذ</div>':'')+'<button class="ln" data-idl="'+i+'" style="margin:8px 0 0">حذف الفكرة</button></div>'});
-h+='<button class="b2" id="ia">＋ فكرة جديدة</button></div>';
+h+='<button class="b2" id="ia">＋ فكرة جديدة</button></div>'+ucard();
 $("v5").innerHTML=h}
 function rTasks(){var h="";
 tasks.forEach(function(t,i){h+='<div class="card"><div class="row"><input class="in" style="width:64px;text-align:center" data-i="'+i+'" data-f="i" value="'+esc(t.i)+'"><input class="in" data-i="'+i+'" data-f="n" value="'+esc(t.n)+'"></div><div class="row"><label class="lb">الساعة<input type="time" class="in" data-i="'+i+'" data-f="t" value="'+esc(t.t)+'"></label><label class="lb">الوحدة<input class="in" data-i="'+i+'" data-f="u" placeholder="دقيقة" value="'+esc(t.u)+'"></label></div><div class="row"><label class="lb">الهدف<input type="number" inputmode="decimal" class="in" data-i="'+i+'" data-f="g" value="'+(t.g||"")+'"></label><label class="lb">الوزن<input type="number" inputmode="decimal" class="in" data-i="'+i+'" data-f="w" value="'+t.w+'"></label></div><div class="sub" style="margin-bottom:4px">أيام المهمة</div><div class="dy">';
@@ -192,6 +195,7 @@ for(var j=0;j<7;j++)h+='<button data-dy="'+i+':'+j+'"'+(t.d.indexOf(j)>-1?' clas
 h+='</div><button class="ln" data-del="'+i+'" style="margin:0">حذف المهمة</button></div>'});
 h+='<div class="note">الوزن يحدد أهمية المهمة في نسبة اليوم. تُحسب النسبة من مهام ذلك اليوم فقط، وإنجاز جزء من الهدف يُحسب بنسبته.</div><button class="bt" id="ad">＋ مهمة جديدة</button><button class="b2" id="ic">📅 تصدير التذكيرات للتقويم</button><div class="note">يوصلك إشعار عند ساعة كل مهمة في أيامها. افتحي الملف بعد التنزيل وأضيفيه للتقويم. لو غيّرتي الساعات أو الأيام، احذفي الأحداث القديمة وصدّري من جديد.</div>';
 h+='<div class="card" style="margin-top:14px"><b>نسخة احتياطية</b><div class="sub" style="margin:4px 0 8px">بياناتك محفوظة على هذا الجهاز فقط. نزّلي نسخة من وقت لوقت، خصوصاً قبل تغيير الجوال.</div><div class="row"><button class="b2" id="bk" style="margin:0">⬇ نسخة</button><button class="b2" id="rs" style="margin:0">⬆ استعادة</button></div><input type="file" id="fl" accept=".json,application/json" hidden></div><div id="im" class="note"></div>';
+h+='<div class="card"><b>☁️ حفظ تلقائي في Google Sheets</b><div class="sub" style="margin:4px 0 10px">بعد كل تعديل ترسل نسخة كاملة وتقارير جاهزة لجدولك في Google Drive. طريقة الإعداد في ملف README.</div><input class="in" id="gsu" dir="ltr" placeholder="رابط Apps Script (ينتهي بـ /exec)" value="'+esc(cfg.url||"")+'"><input class="in" id="gsk" dir="ltr" type="password" placeholder="الرمز السري" value="'+esc(cfg.tok||"")+'"><div class="row"><button class="b2" id="gss" style="margin:0">حفظ الإعدادات</button><button class="b2" id="gst" style="margin:0">اختبار</button></div><div class="row" style="margin-top:10px"><button class="b2" id="gsp" style="margin:0">إرسال الآن</button><button class="b2" id="gsg" style="margin:0">استعادة من Sheets</button></div><div class="note" id="sy2">'+esc(lastSy)+'</div></div><div class="card"><b>📊 تقرير Excel</b><div class="sub" style="margin:4px 0 8px">ينزّل ملف فيه أوراق: الأيام، المهام، السايبر، الحركات، ملخص الدخل، الأفكار، الأهداف.</div><button class="b2" id="xlb" style="margin:0">⬇ تنزيل ملف Excel</button></div>';
 $("v6").innerHTML=h}
 function dlf(name,type,text){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000)}
 function ics(){var e=function(s){return String(s).replace(/[\\,;]/g,"\\$&")},L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//mustaqbali//AR","CALSCALE:GREGORIAN"];
@@ -200,7 +204,31 @@ var m=Math.min(+t.t.slice(0,2)*60+ +t.t.slice(3)+15,1439),en=("0"+Math.floor(m/6
 L.push("BEGIN:VEVENT","UID:"+t.id+"@mustaqbali","DTSTAMP:20261214T000000Z","DTSTART:"+st+"T"+t.t.replace(":","")+"00","DTEND:"+st+"T"+en+"00","RRULE:FREQ=WEEKLY;BYDAY="+t.d.map(function(x){return BY[x]}).join(",")+";UNTIL=20271231T235959","SUMMARY:"+e(t.i+" "+t.n),"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+e(t.n),"TRIGGER:PT0S","END:VALARM","END:VEVENT")});
 L.push("END:VCALENDAR");return L.join("\r\n")}
 function fixTasks(a){var W={q:40,s:40};return a.map(function(t){t.d=Array.isArray(t.d)?t.d:[0,1,2,3,4,5,6];t.t=t.t||"";t.u=t.u||"";t.g=+t.g||0;t.w=+t.w>=0&&t.w!==""&&t.w!==undefined&&t.w!==null?+t.w:(W[t.id]||20);t.i=t.i||"⭐";return t})}
-function bkp(){return{v:2,tasks:tasks,store:store,cyber:cyber,goals:goals,ideas:ideas,tx:tx,mg:mg}}
+function report(sm){var sf=function(v){if(v===null||v===undefined)return"";if(typeof v==="number")return v;v=String(v);return sm&&/^[=+\-@]/.test(v)?"'"+v:v},R={},r,d,k;
+r=[["التاريخ","اليوم","نسبة الإنجاز %"].concat(tasks.map(function(t){return t.n+(t.u?" ("+t.u+")":"")}))];
+for(d=new Date(START);d<=TD&&d<=END;d.setDate(d.getDate()+1)){k=key(d);r.push([k,DN[d.getDay()],Math.round(pct(k)*100)].concat(tasks.map(function(t){return t.d.indexOf(d.getDay())>-1?val(k,t.id):""})))}R["الأيام"]=r;
+R["المهام"]=[["المهمة","الساعة","الوحدة","الهدف","الوزن","الأيام"]].concat(tasks.map(function(t){return[t.n,t.t,t.u,t.g,t.w,t.d.map(function(i){return DN[i]}).join("، ")]}));
+R["السايبر"]=[["التاريخ","المنصة","الدرس","الرابط","المدة (دقيقة)","ما تعلمت","ملاحظات"]].concat(cyber.slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(c){return[c.d,c.p,c.l,c.u,c.m,c.w,c.n]}));
+R["الحركات"]=[["التاريخ","النوع","المبلغ","العملة","ملاحظة"]].concat(tx.slice().sort(function(a,b){return a.d<b.d?-1:1}).map(function(x){return[x.d,x.t==="i"?"دخل":"مصروف",x.a,CUR[x.c],x.n]}));
+var ms={};tx.forEach(function(x){var q=x.d.slice(0,7)+"|"+x.c;(ms[q]=ms[q]||{i:0,o:0})[x.t==="i"?"i":"o"]+=x.a});Object.keys(mg).forEach(function(m){["MYR","USD"].forEach(function(c){if(mg[m][c]){var q=m+"|"+c;ms[q]=ms[q]||{i:0,o:0}}})});
+R["ملخص الدخل"]=[["الشهر","العملة","الدخل","المصروف","الصافي","هدف الدخل"]].concat(Object.keys(ms).sort().map(function(q){var p=q.split("|"),s=ms[q];return[p[0],CUR[p[1]],s.i,s.o,s.i-s.o,(mg[p[0]]&&mg[p[0]][p[1]])||""]}));
+R["الأفكار"]=[["الفكرة","المهارات","الخطوات المنجزة","الخطوات"]].concat(ideas.map(function(d){return[d.n,d.sk,d.st.filter(function(s){return s.d}).length+"/"+d.st.length,d.st.map(function(s){return(s.d?"✓ ":"")+s.t}).join(" ؛ ")]}));
+R["الأهداف"]=[["الهدف السنوي","التقدم %"]].concat(goals.map(function(g){return[g.t,g.p]}));
+Object.keys(R).forEach(function(n){R[n]=R[n].map(function(row){return row.map(sf)})});return R}
+function sl(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function meta(){var r=await fetch(cfg.url+"?action=meta&token="+encodeURIComponent(cfg.tok));return r.json()}
+async function push(){if(!syOn())return;if(pushing){pend=true;return}pushing=true;
+try{setSy("⏳ جارٍ الإرسال إلى Google Sheets…");var bs=JSON.stringify(bkp());
+await fetch(cfg.url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:cfg.tok,backup:bs,report:report(true)})});
+var ok=false;for(var i=0;i<3&&!ok;i++){await sl(4000);var m=await meta();if(m&&m.ok&&m.len===bs.length)ok=true;else if(m&&m.e==="token"){setSy("❌ الرمز السري غلط");pushing=false;return}}
+if(ok){ls("dirty",0);setSy("✅ محفوظ في Google Sheets · "+ft(("0"+new Date().getHours()).slice(-2)+":"+("0"+new Date().getMinutes()).slice(-2)))}
+else setSy("⚠️ أُرسلت لكن ما تأكدت من الحفظ. اضغطي «إرسال الآن» أو راجعي الإعدادات")}
+catch(e){setSy("⚠️ تعذّر الاتصال، بتنعاد المحاولة عند أي تعديل")}
+pushing=false;if(pend){pend=false;push()}}
+function applyBackup(o){tasks=fixTasks(o.tasks);store=o.store;cyber=o.cyber||[];goals=o.goals||[];ideas=o.ideas||[];tx=o.tx||[];mg=o.mg||{};if(o.unlock){cfg.unlock=o.unlock;ls("cfg",cfg)}for(var k in KEYS)persist(k);render()}
+function loadX(){return new Promise(function(res,rej){if(window.XLSX)return res();var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function xl(){await loadX();var R=report(false),wb=XLSX.utils.book_new();Object.keys(R).forEach(function(n){XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(R[n]),n.slice(0,31))});wb.Workbook={Views:[{RTL:true}]};XLSX.writeFile(wb,"mustaqbali-report-"+key(NOW)+".xlsx")}
+function bkp(){return{v:2,tasks:tasks,store:store,cyber:cyber,goals:goals,ideas:ideas,tx:tx,mg:mg,unlock:cfg.unlock||""}}
 $("v1").onclick=function(e){var c=e.target.closest("[data-chk]"),n=e.target.closest("[data-nav]"),t=e.target;
 if(c){var tk=tasks.filter(function(x){return x.id===c.getAttribute("data-chk")})[0],k=key(cur);setVal(k,tk.id,isDone(k,tk)?0:(tk.g>0?tk.g:1));render()}
 if(n){var d=new Date(cur);d.setDate(d.getDate()+ +n.getAttribute("data-nav"));if(d>=START&&d<=END){cur=d;rToday()}}
@@ -224,6 +252,8 @@ if(id==="cc"){cyEdit=null;rCyber()}
 var ce=t.getAttribute("data-ce");if(ce){cyEdit=ce;rCyber();window.scrollTo(0,0)}
 var cx=t.getAttribute("data-cx");if(cx!==null)sure(t,function(){cyber.splice(+cx,1);persist("cyber");rCyber()})};
 $("v5").onclick=function(e){var t=e.target,id=t.id;
+if(id==="us"){cfg.unlock=$("ud").value||"2027-01-31";ls("cfg",cfg);rIncome()}
+if(id==="un"){cfg.unlock=key(NOW);ls("cfg",cfg);rIncome()}
 if(id==="xs"){var a=parseFloat($("xa").value);if(!(a>0)){$("xer").textContent="اكتبي المبلغ";return}
 tx.push({id:uid(),d:$("xd").value||key(NOW),t:$("xt").value,a:a,c:$("xc").value,n:$("xn").value.trim()});persist("tx");rIncome()}
 var xd=t.getAttribute("data-xd");if(xd)sure(t,function(){tx=tx.filter(function(x){return x.id!==xd});persist("tx");rIncome()});
@@ -238,8 +268,7 @@ if(c!==null){ideas[+c].sk=el.value.trim();persist("ideas")}
 if(d){var p=d.split(":");ideas[+p[0]].st[+p[1]].d=el.checked?1:0;persist("ideas");rIncome()}};
 $("v6").onchange=function(e){var el=e.target;
 if(el.id==="fl"){var f=el.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!Array.isArray(o.tasks)||typeof o.store!=="object")throw 1;
-if(!confirm("بتستبدلين بياناتك الحالية بالنسخة. متأكدة؟"))return;tasks=fixTasks(o.tasks);store=o.store;cyber=o.cyber||[];goals=o.goals||[];ideas=o.ideas||[];tx=o.tx||[];mg=o.mg||{};
-for(var k in KEYS)persist(k);render();$("im").textContent="تمت الاستعادة"}catch(x){$("im").textContent="الملف غير صالح"}};r.readAsText(f);el.value="";return}
+if(!confirm("بتستبدلين بياناتك الحالية بالنسخة. متأكدة؟"))return;applyBackup(o);$("im").textContent="تمت الاستعادة"}catch(x){$("im").textContent="الملف غير صالح"}};r.readAsText(f);el.value="";return}
 var i=el.getAttribute("data-i"),f2=el.getAttribute("data-f");if(i===null||!f2)return;
 tasks[i][f2]=(f2==="g"||f2==="w")?Math.max(0,parseFloat(el.value)||0):el.value.trim();persist("tasks");rToday();rMonth();rStats()};
 $("v6").onclick=function(e){var t=e.target;
@@ -248,32 +277,15 @@ var dy=t.getAttribute("data-dy");if(dy){var p=dy.split(":"),a=tasks[+p[0]].d,x=a
 var dl=t.getAttribute("data-del");if(dl!==null)sure(t,function(){tasks.splice(+dl,1);persist("tasks");render()});
 if(t.id==="ic"){dlf("mustaqbali-reminders.ics","text/calendar",ics());$("im").textContent="تم تجهيز الملف. افتحيه وأضيفيه للتقويم."}
 if(t.id==="bk"){dlf("mustaqbali-backup-"+key(NOW)+".json","application/json",JSON.stringify(bkp()));$("im").textContent="تم تنزيل النسخة"}
-if(t.id==="rs")$("fl").click()};
+if(t.id==="rs")$("fl").click();
+if(t.id==="gss"){var u=$("gsu").value.trim(),kk=$("gsk").value.trim();if(u.indexOf("https://script.google.com/macros/s/")!==0||!kk){setSy("❌ الرابط لازم يبدأ بـ https://script.google.com/macros/s/ واكتبي الرمز السري");return}cfg.url=u;cfg.tok=kk;ls("cfg",cfg);ls("dirty",1);push()}
+if(t.id==="gst"){if(!syOn()){setSy("احفظي الإعدادات أول");return}setSy("⏳ أختبر الاتصال…");meta().then(function(m){setSy(m&&m.ok?"✅ الاتصال سليم":"❌ الرمز السري غلط")}).catch(function(){setSy("❌ تعذّر الوصول للرابط")})}
+if(t.id==="gsp"){if(!syOn()){setSy("احفظي الإعدادات أول");return}push()}
+if(t.id==="gsg"){if(!syOn()){setSy("احفظي الإعدادات أول");return}fetch(cfg.url+"?action=get&token="+encodeURIComponent(cfg.tok)).then(function(r){return r.json()}).then(function(m){if(!m.ok||!m.data||!Array.isArray(m.data.tasks)){setSy("ما لقيت نسخة صالحة في Sheets");return}if(confirm("بتستبدلين بيانات هذا الجهاز بالنسخة المحفوظة في Sheets. متأكدة؟")){applyBackup(m.data);setSy("تمت الاستعادة من Sheets")}}).catch(function(){setSy("❌ تعذّر الوصول للرابط")})}
+if(t.id==="xlb"){$("im").textContent="جارٍ تجهيز الملف…";xl().then(function(){$("im").textContent="تم تنزيل ملف Excel"}).catch(function(){$("im").textContent="تعذّر التنزيل، تأكدي من الإنترنت"})}};
 for(var ti=1;ti<=6;ti++)(function(n){$("t"+n).onclick=function(){show(n)}})(ti);
-function g(h){gate.innerHTML=h;gate.hidden=false;main.hidden=true}
-function box(t,b){return'<div class="card" style="margin-top:40px"><h1 style="text-align:center">🌿 '+t+'</h1>'+b+'</div>'}
-function err(t){$("er").textContent=t}
-function hex(a){return Array.prototype.map.call(a,function(b){return("0"+b.toString(16)).slice(-2)}).join("")}
-async function hsh(p,salt){var k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);
-var b=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:150000,hash:"SHA-256"},k,256);return hex(new Uint8Array(b))}
-function boot(){auth=lg("auth",null);
-if(!(window.crypto&&crypto.subtle)){g(box("مستقبلي",'<div class="rest">المتصفح لا يدعم التشفير. افتح الموقع عبر رابط https.</div>'));return}
-if(!auth)setup();else if(lg("remember",0))unlock();else login()}
-function setup(){
-g(box("إنشاء حسابك",'<div class="note" style="margin:0 0 12px">أول مرة: اختاري اسمك وكلمة سر لا تنسيها. تُحفظ على هذا الجهاز فقط.</div><input class="in" id="nm" placeholder="الاسم" autocomplete="off"><input class="in" id="p1" type="password" placeholder="كلمة السر (٦ أحرف أو أكثر)"><input class="in" id="p2" type="password" placeholder="أعد كلمة السر"><div class="er" id="er"></div><button class="bt" id="go">إنشاء</button>'));
-$("go").onclick=async function(){var n=$("nm").value.trim(),a=$("p1").value;
-if(!n)return err("اكتب اسمك");if(a.length<6)return err("كلمة السر قصيرة");if(a!==$("p2").value)return err("كلمتا السر غير متطابقتين");
-try{var salt=hex(crypto.getRandomValues(new Uint8Array(16)));auth={name:n,salt:salt,hash:await hsh(a,salt)};ls("auth",auth);unlock()}catch(e){err("تعذّر الحفظ على هذا الجهاز")}}}
-function login(){
-g(box("تسجيل الدخول",'<input class="in" id="nm" placeholder="الاسم" autocomplete="off"><input class="in" id="p1" type="password" placeholder="كلمة السر"><label class="sub" style="display:block;margin-bottom:10px"><input type="checkbox" id="rm"> تذكّرني على هذا الجهاز</label><div class="er" id="er"></div><button class="bt" id="go">دخول</button><button class="ln" id="fg">نسيت كلمة السر؟</button>'));
-$("go").onclick=async function(){try{var h=await hsh($("p1").value,auth.salt);
-if($("nm").value.trim()===auth.name&&h===auth.hash){ls("remember",$("rm").checked?1:0);unlock()}else err("الاسم أو كلمة السر غلط")}catch(e){err("حصل خطأ")}};
-$("p1").onkeydown=function(e){if(e.key==="Enter")$("go").onclick()};
-$("fg").onclick=function(){g(box("نسيت كلمة السر",'<div class="note" style="margin:0 0 12px">ما فيه طريقة لاسترجاعها. الحل الوحيد مسح كل بياناتك من هذا الجهاز والبدء من جديد (يمكنك بعدها استعادة نسخة احتياطية إن كانت عندك).</div><button class="bt" id="ok" style="background:#b03a2e">مسح كل شيء والبدء من جديد</button><button class="ln" id="bk2">رجوع</button>'));
-$("ok").onclick=function(){["auth","tasks","progress","cyber","goals","ideas","tx","mg","remember"].forEach(function(k){try{localStorage.removeItem(LS+k)}catch(e){}});auth=null;setup()};$("bk2").onclick=login}}
-function unlock(){var t=lg("tasks",null);tasks=fixTasks(t||JSON.parse(JSON.stringify(DEF)));if(!t)persist("tasks");store=lg("progress",{});cyber=lg("cyber",[]);goals=lg("goals",[]);ideas=lg("ideas",[]);tx=lg("tx",[]);mg=lg("mg",{});
-$("hi").textContent="🌿 أهلاً "+auth.name;gate.hidden=true;main.hidden=false;render();show(1)}
-$("lk").onclick=function(){ls("remember",0);store={};tasks=[];cyber=[];goals=[];ideas=[];tx=[];mg={};login()};
+function start(){var tk=lg("tasks",null);tasks=fixTasks(tk||JSON.parse(JSON.stringify(DEF)));if(!tk)persist("tasks");store=lg("progress",{});cyber=lg("cyber",[]);goals=lg("goals",[]);ideas=lg("ideas",[]);tx=lg("tx",[]);mg=lg("mg",{});
+render();show(1);setSy(syOn()?"☁️ الحفظ التلقائي مفعّل":"");if(syOn()&&lg("dirty",0))push()}
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})});
-boot();
+start();
 </script></body></html>
