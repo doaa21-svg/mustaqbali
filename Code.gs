@@ -1,6 +1,12 @@
-// يستقبل بيانات تطبيق «مستقبلي» ويكتبها في هذا الجدول.
-// غيّري الرمز السري بالأسفل إلى كلمة طويلة من اختيارك، وانسخيها نفسها في إعدادات التطبيق.
-var TOKEN = "غيّري-هذا-الرمز-إلى-نص-طويل-خاص-بك";
+var TOKEN = "CHANGE-ME-write-a-long-secret-here";
+// ^ السطر الأول: غيّري النص بين علامتي التنصيص إلى رمز سري طويل من اختيارك (حروف إنجليزية وأرقام).
+// لا تحذفي هذا السطر ولا علامتي التنصيص. وانسخي نفس الرمز في إعدادات التطبيق.
+
+function tokenOk(t) {
+  var real = String(TOKEN).trim();
+  if (!real || real === "CHANGE-ME-write-a-long-secret-here") return false;
+  return String(t).trim() === real;
+}
 
 function out(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
@@ -15,7 +21,7 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     var p = JSON.parse(e.postData.contents);
-    if (p.token !== TOKEN) return out({ ok: false, e: "token" });
+    if (!tokenOk(p.token)) return out({ ok: false, e: "token" });
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var rep = p.report || {};
     Object.keys(rep).forEach(function (name) {
@@ -43,7 +49,7 @@ function doPost(e) {
 
 function doGet(e) {
   var q = e.parameter || {};
-  if (q.token !== TOKEN) return out({ ok: false, e: "token" });
+  if (!tokenOk(q.token)) return out({ ok: false, e: "token" });
   if (q.action === "meta") {
     var m = PropertiesService.getScriptProperties().getProperty("meta");
     var o = m ? JSON.parse(m) : { len: 0 };
