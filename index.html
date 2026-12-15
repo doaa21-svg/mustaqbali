@@ -244,7 +244,7 @@ await fetch(cfg.url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/
 var ok=false;for(var i=0;i<3&&!ok;i++){await sl(4000);var m=await meta();if(m&&m.ok&&m.len===bs.length)ok=true;else if(m&&m.e==="token"){setSy("❌ الرمز السري غلط");pushing=false;return}}
 if(ok){ls("dirty",0);setSy("✅ محفوظ في Google Sheets · "+ft(("0"+new Date().getHours()).slice(-2)+":"+("0"+new Date().getMinutes()).slice(-2)))}
 else setSy("⚠️ أُرسلت لكن ما تأكدت من الحفظ. اضغطي «إرسال الآن» أو راجعي الإعدادات")}
-catch(e){setSy("⚠️ تعذّر الاتصال، بتنعاد المحاولة عند أي تعديل")}
+catch(e){setSy("⚠️ تعذّر الاتصال بالسكربت. افتحي الرابط في المتصفح: لو ظهر خطأ فالمشكلة في السكربت (راجعي README، قسم حل المشاكل)")}
 pushing=false;if(pend){pend=false;push()}}
 function applyBackup(o){tasks=fixTasks(o.tasks);store=o.store;cyber=o.cyber||[];goals=o.goals||[];ideas=o.ideas||[];tx=o.tx||[];mg=o.mg||{};if(o.unlock){cfg.unlock=o.unlock}if(o.name){cfg.name=o.name}ls("cfg",cfg);for(var k in KEYS)persist(k);render()}
 function loadX(){return new Promise(function(res,rej){if(window.XLSX)return res();var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
@@ -302,7 +302,7 @@ if(t.id==="ic"){dlf("mustaqbali-reminders.ics","text/calendar",ics());$("im").te
 if(t.id==="bk"){dlf("mustaqbali-backup-"+key(NOW)+".json","application/json",JSON.stringify(bkp()));$("im").textContent="تم تنزيل النسخة"}
 if(t.id==="rs")$("fl").click();
 if(t.id==="gss"){var u=$("gsu").value.trim(),kk=$("gsk").value.trim();if(u.indexOf("https://script.google.com/macros/s/")!==0||!kk){setSy("❌ الرابط لازم يبدأ بـ https://script.google.com/macros/s/ واكتبي الرمز السري");return}cfg.url=u;cfg.tok=kk;ls("cfg",cfg);ls("dirty",1);push()}
-if(t.id==="gst"){if(!syOn()){setSy("احفظي الإعدادات أول");return}setSy("⏳ أختبر الاتصال…");meta().then(function(m){setSy(m&&m.ok?"✅ الاتصال سليم":"❌ الرمز السري غلط")}).catch(function(){setSy("❌ تعذّر الوصول للرابط")})}
+if(t.id==="gst"){if(!syOn()){setSy("احفظي الإعدادات أول");return}setSy("⏳ أختبر الاتصال…");meta().then(function(m){setSy(m&&m.ok?"✅ الاتصال سليم":"❌ الرمز السري غلط")}).catch(function(){setSy("❌ تعذّر الوصول للسكربت. افتحي الرابط في المتصفح، ولو ظهر خطأ فالمشكلة في السكربت")})}
 if(t.id==="gsp"){if(!syOn()){setSy("احفظي الإعدادات أول");return}push()}
 if(t.id==="gsg"){if(!syOn()){setSy("احفظي الإعدادات أول");return}fetch(cfg.url+"?action=get&token="+encodeURIComponent(cfg.tok)).then(function(r){return r.json()}).then(function(m){if(!m.ok||!m.data||!Array.isArray(m.data.tasks)){setSy("ما لقيت نسخة صالحة في Sheets");return}if(confirm("بتستبدلين بيانات هذا الجهاز بالنسخة المحفوظة في Sheets. متأكدة؟")){applyBackup(m.data);setSy("تمت الاستعادة من Sheets")}}).catch(function(){setSy("❌ تعذّر الوصول للرابط")})}
 if(t.id==="xlb"){$("im").textContent="جارٍ تجهيز الملف…";xl().then(function(){$("im").textContent="تم تنزيل ملف Excel"}).catch(function(){$("im").textContent="تعذّر التنزيل، تأكدي من الإنترنت"})}};
